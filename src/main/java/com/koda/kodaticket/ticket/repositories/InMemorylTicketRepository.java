@@ -46,8 +46,7 @@ public class InMemorylTicketRepository implements TicketRepository {
 
     @Override
     public Optional<Ticket> findById(long id) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'findById'");
+        return Optional.ofNullable(tickets.get(id));
     }
 
     @Override

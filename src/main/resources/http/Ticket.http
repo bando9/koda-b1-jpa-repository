@@ -5,7 +5,7 @@ GET {{baseUrl}}/api/v1/tickets
 Accept: application/json
 
 
-@id=2
+@id=1
 ### Get Ticket by Id
 GET {{baseUrl}}/api/v1/tickets/{{id}}
 

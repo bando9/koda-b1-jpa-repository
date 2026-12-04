@@ -1,6 +1,7 @@
 package com.koda.kodaticket.ticket.services;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
@@ -17,6 +18,13 @@ public class TicketService {
 
     public List<TicketDto.Response> findAll() {
         return repository.findAll().stream().map(this::toResponse).toList();
+    }
+
+    public Optional<Ticket> findById(long id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("id cannot under zero");
+        }
+        return repository.findById(id);
     }
 
     private TicketDto.Response toResponse(Ticket ticket) {
