@@ -1,0 +1,12 @@
+@baseUrl=http://localhost:9098
+
+### health
+GET {{baseUrl}}/actuator/health
+### info
+GET {{baseUrl}}/actuator/info
+### metrics
+GET {{baseUrl}}/actuator/metrics
+### loggers
+GET {{baseUrl}}/actuator/loggers
+
+info,metrics,loggers
