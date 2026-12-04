@@ -10,5 +10,8 @@ public interface TicketRepository {
 
     Optional<Ticket> findById(long id);
 
+    public Ticket save(Ticket ticket);
+
     boolean insertIfAbsent(Ticket ticket);
+
 }

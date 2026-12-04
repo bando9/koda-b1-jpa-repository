@@ -11,15 +11,13 @@ GET {{baseUrl}}/api/v1/tickets/{{id}}
 
 
 ### Create Ticket
-GET {{baseUrl}}/api/v1/tickets/{{id}}
+POST  {{baseUrl}}/api/v1/tickets
 Accept: application/json
 Content-Type: application/json
 
 {
-    "id": 10,
     "eventName": "ramayana",
     "price": 45000,
     "availableStock": 90
-
 }
 

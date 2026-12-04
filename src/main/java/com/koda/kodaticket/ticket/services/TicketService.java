@@ -27,6 +27,18 @@ public class TicketService {
         return repository.findById(id);
     }
 
+    public TicketDto.Response create(TicketDto.Request request) {
+        Ticket ticket = new Ticket(0, request.eventName(), request.price(), request.availableStock());
+        if (repository.insertIfAbsent(ticket)) {
+            throw new IllegalArgumentException("Product dg nama '" + request.eventName() + "' sudah digunakan.");
+        }
+        ;
+        Ticket saved = repository.save(ticket);
+
+        return toResponse(saved);
+    }
+
+    // *Helper
     private TicketDto.Response toResponse(Ticket ticket) {
         return new TicketDto.Response(
                 ticket.id(),

@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +21,7 @@ import jakarta.annotation.PreDestroy;
 @Repository
 public class InMemorylTicketRepository implements TicketRepository {
     private static final Logger log = LoggerFactory.getLogger(InMemorylTicketRepository.class);
+    private final AtomicLong idGenerator = new AtomicLong(6);
 
     private final ConcurrentMap<Long, Ticket> tickets = new ConcurrentHashMap<>(
             Map.of(
@@ -50,9 +52,18 @@ public class InMemorylTicketRepository implements TicketRepository {
     }
 
     @Override
-    public boolean insertIfAbsent(Ticket ticket) {
-        // TODO Auto-generated method stub
-        throw new UnsupportedOperationException("Unimplemented method 'insertIfAbsent'");
+    public Ticket save(Ticket ticket) {
+        Ticket toSave = (ticket.id() == 0)
+                ? ticket.withId(idGenerator.getAndIncrement())
+                : ticket;
+
+        tickets.put(toSave.id(), toSave);
+        return toSave;
     }
+
+    @Override
+    public boolean insertIfAbsent(Ticket ticket) {
+        return tickets.putIfAbsent(ticket.id(), ticket) == null;
+    };
 
 }

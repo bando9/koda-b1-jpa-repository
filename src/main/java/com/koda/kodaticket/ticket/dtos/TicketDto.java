@@ -21,7 +21,6 @@ public class TicketDto {
     };
 
     public record Request(
-            long id,
             String eventName,
             BigDecimal price,
             int availableStock) {
