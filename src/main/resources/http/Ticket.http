@@ -1,0 +1,25 @@
+@baseUrl=http://localhost:9098
+
+### Get All Tickets
+GET {{baseUrl}}/api/v1/tickets
+Accept: application/json
+
+
+@id=2
+### Get Ticket by Id
+GET {{baseUrl}}/api/v1/tickets/{{id}}
+
+
+### Create Ticket
+GET {{baseUrl}}/api/v1/tickets/{{id}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "id": 10,
+    "eventName": "ramayana",
+    "price": 45000,
+    "availableStock": 90
+
+}
+

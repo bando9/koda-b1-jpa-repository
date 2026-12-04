@@ -8,5 +8,3 @@ GET {{baseUrl}}/actuator/info
 GET {{baseUrl}}/actuator/metrics
 ### loggers
 GET {{baseUrl}}/actuator/loggers
-
-info,metrics,loggers
