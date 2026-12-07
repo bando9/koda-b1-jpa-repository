@@ -1,0 +1,25 @@
+logging:
+  level:
+    root: INFO
+    "[com.koda.kodaticket]": DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+          - loggers
+
+kodaticket:
+  ticket:
+    min-price: 1000
+    max-page-size: 50
+
+scalar:
+  enabled: true
+  path: /api
+  page-title: KodaTicket API Documentation
+  url: /v3/api-docs

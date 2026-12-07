@@ -6,6 +6,9 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.koda.kodaticket.ticket.config.TicketProperties;
+import com.koda.kodaticket.ticket.exceptions.InvalidTicketRequestException;
+import com.koda.kodaticket.ticket.exceptions.TicketRuleViolationException;
 import com.koda.kodaticket.ticket.models.Ticket;
 import com.koda.kodaticket.ticket.models.TicketPage;
 import com.koda.kodaticket.ticket.repositories.TicketRepository;
@@ -15,18 +18,18 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class TicketService {
-    private static final int MAX_PAGE_SIZE = 100;
-    private static final BigDecimal MIN_TICKET_PRICE = new BigDecimal("1000");
-
+    // private static final int MAX_PAGE_SIZE = 100;
+    // private static final BigDecimal MIN_TICKET_PRICE = new BigDecimal("1000");
+    private final TicketProperties properties;
     private final TicketRepository repository;
 
     public TicketPage findPage(long afterId, int size) {
         if (afterId < 0) {
-            throw new IllegalArgumentException("Cannot be negative");
+            throw new InvalidTicketRequestException("Cannot be negative");
         }
 
-        if (size < 1 || size > MAX_PAGE_SIZE) {
-            throw new IllegalArgumentException("Page size must be between 1 and 100");
+        if (size < 1 || size > properties.maxPageSize()) {
+            throw new InvalidTicketRequestException("Page size must be between 1 and 100");
         }
 
         List<Ticket> results = repository.findAfter(afterId, size + 1);
@@ -76,13 +79,13 @@ public class TicketService {
     // *Helper
     public void validateId(long id) {
         if (id <= 0) {
-            throw new IllegalArgumentException("Ticket ID <= 0");
+            throw new InvalidTicketRequestException("Ticket ID <= 0");
         }
     }
 
     public void validatePrice(BigDecimal price) {
-        if (price == null || price.compareTo(MIN_TICKET_PRICE) < 0) {
-            throw new IllegalArgumentException("Minimum ticket price is IDR 1000.");
+        if (price == null || price.compareTo(properties.minPrice()) < 0) {
+            throw new TicketRuleViolationException("Minimum ticket price is IDR 1000.");
         }
     }
 

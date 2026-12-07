@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: kodaticket
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+
+server:
+  port: 9099
+  shutdown: graceful
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include:
+          - health
+          - info
+          - metrics
+          - loggers
+    jackson:
+      isolated-json-mapper: false
+  endpoint:
+    health:
+      show-details: never
+
+logging:
+  level:
+    root: INFO
+    "[com.koda.kodaticket]": INFO
+
+kodaticket:
+  ticket:
+    min-price: 1000
+    max-page-size: 100
+
+scalar:
+  enabled: false

@@ -3,6 +3,7 @@ package com.koda.kodaticket.ticket.controllers;
 import java.net.URI;
 import java.util.Map;
 
+import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -22,6 +23,12 @@ import com.koda.kodaticket.ticket.dtos.TicketResponse;
 import com.koda.kodaticket.ticket.exceptions.TicketRuleViolationException;
 import com.koda.kodaticket.ticket.services.TicketService;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -30,6 +37,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
+@Tag(name = "Ticket", description = "Ticket Management API")
 public class TicketController {
     private final TicketService service;
 
@@ -48,6 +56,12 @@ public class TicketController {
         // return ResponseEntity.ok(service.findAll());
     }
 
+    @Operation(summary = "Get Ticket by ID", description = "Info ticket by ID")
+    @ApiResponses({ @ApiResponse(responseCode = "200", description = "Ticket found"),
+            @ApiResponse(responseCode = "400", description = "Invalid ticket ID", content = @Content(mediaType = "applicatoin/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
+
+    })
     @GetMapping("/{id}")
     public ResponseEntity<TicketResponse> findById(@PathVariable long id) {
         if (id <= 0) {
@@ -61,6 +75,7 @@ public class TicketController {
     }
 
     @PostMapping
+    @Operation(summary = "Create new ticket")
     public ResponseEntity<TicketResponse> create(@Valid @RequestBody TicketRequest request) {
 
         var ticket = service.create(request.eventName(), request.price(), request.availableStock());
@@ -76,6 +91,7 @@ public class TicketController {
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Update ticket by ID")
     public ResponseEntity<TicketResponse> update(
             @PathVariable @Positive long id,
             @Valid @RequestBody TicketRequest request) {
@@ -86,6 +102,7 @@ public class TicketController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Delete ticket by ID")
     public ResponseEntity<Void> delete(
             @PathVariable @Positive long id) {
         boolean deleted = service.deletedById(id);
