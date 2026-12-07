@@ -46,6 +46,7 @@ public class TicketController {
     }
 
     @GetMapping
+    @Operation(summary = "Get all tickets")
     public ResponseEntity<TicketPageResponse> findAll(
             @RequestParam(defaultValue = "0") @PositiveOrZero long afterId,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size) {
@@ -56,13 +57,13 @@ public class TicketController {
         // return ResponseEntity.ok(service.findAll());
     }
 
-    @Operation(summary = "Get Ticket by ID", description = "Info ticket by ID")
     @ApiResponses({ @ApiResponse(responseCode = "200", description = "Ticket found"),
             @ApiResponse(responseCode = "400", description = "Invalid ticket ID", content = @Content(mediaType = "applicatoin/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
 
     })
     @GetMapping("/{id}")
+    @Operation(summary = "Get ticket by ID", description = "Info ticket by ID")
     public ResponseEntity<TicketResponse> findById(@PathVariable long id) {
         if (id <= 0) {
             return ResponseEntity.badRequest().build();
