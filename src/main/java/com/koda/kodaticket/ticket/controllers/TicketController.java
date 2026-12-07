@@ -1,20 +1,32 @@
 package com.koda.kodaticket.ticket.controllers;
 
-import java.util.List;
+import java.net.URI;
+import java.util.Map;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.util.UriComponentsBuilder;
 
-import com.koda.kodaticket.ticket.dtos.TicketDto;
+import com.koda.kodaticket.ticket.dtos.TicketPageResponse;
+import com.koda.kodaticket.ticket.dtos.TicketRequest;
+import com.koda.kodaticket.ticket.dtos.TicketResponse;
+import com.koda.kodaticket.ticket.exceptions.TicketRuleViolationException;
 import com.koda.kodaticket.ticket.services.TicketService;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
@@ -26,18 +38,69 @@ public class TicketController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TicketDto.Response>> findAll() {
-        return ResponseEntity.ok(service.findAll());
+    public ResponseEntity<TicketPageResponse> findAll(
+            @RequestParam(defaultValue = "0") @PositiveOrZero long afterId,
+            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size) {
+        var page = service.findPage(afterId, size);
+        var response = TicketPageResponse.from(page);
+
+        return ResponseEntity.ok(response);
+        // return ResponseEntity.ok(service.findAll());
     }
 
-    @GetMapping("{id}")
-    public ResponseEntity<TicketDto.Response> findById(@PathVariable long id) {
-        return ResponseEntity.of(service.findById(id).map(TicketDto.Response::from));
+    @GetMapping("/{id}")
+    public ResponseEntity<TicketResponse> findById(@PathVariable long id) {
+        if (id <= 0) {
+            return ResponseEntity.badRequest().build();
+        }
+
+        return ResponseEntity.of(
+                service.findById(id)
+                        .map(TicketResponse::from));
+        // return ResponseEntity.of(service.findById(id).map(TicketDto.Response::from));
     }
 
     @PostMapping
-    public ResponseEntity<TicketDto.Response> create(@Valid @RequestBody TicketDto.Request request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    public ResponseEntity<TicketResponse> create(@Valid @RequestBody TicketRequest request) {
+
+        var ticket = service.create(request.eventName(), request.price(), request.availableStock());
+
+        URI location = UriComponentsBuilder
+                .fromPath("/api/v1/tickets/{id}")
+                .buildAndExpand(ticket.id())
+                .toUri();
+
+        return ResponseEntity.created(location).body(TicketResponse.from(ticket));
+        // return
+        // ResponseEntity.status(HttpStatus.CREATED).body(service.create(request));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<TicketResponse> update(
+            @PathVariable @Positive long id,
+            @Valid @RequestBody TicketRequest request) {
+
+        return ResponseEntity.of(
+                service.update(id, request.eventName(), request.price(), request.availableStock())
+                        .map(TicketResponse::from));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(
+            @PathVariable @Positive long id) {
+        boolean deleted = service.deletedById(id);
+
+        return deleted
+                ? ResponseEntity.noContent().build()
+                : ResponseEntity.notFound().build();
+
+    }
+
+    @ExceptionHandler(TicketRuleViolationException.class)
+    public ResponseEntity<Map<String, String>> handleBusinessRule(TicketRuleViolationException e) {
+        return ResponseEntity
+                .status(422)
+                .body(Map.of("message", e.getMessage()));
     }
 
 }

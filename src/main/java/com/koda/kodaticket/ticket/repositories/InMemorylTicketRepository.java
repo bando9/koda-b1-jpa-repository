@@ -1,12 +1,12 @@
 package com.koda.kodaticket.ticket.repositories;
 
 import java.math.BigDecimal;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentNavigableMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
@@ -21,15 +21,17 @@ import jakarta.annotation.PreDestroy;
 @Repository
 public class InMemorylTicketRepository implements TicketRepository {
     private static final Logger log = LoggerFactory.getLogger(InMemorylTicketRepository.class);
-    private final AtomicLong idGenerator = new AtomicLong(6);
+    // private final AtomicLong idGenerator = new AtomicLong(6);
 
-    private final ConcurrentMap<Long, Ticket> tickets = new ConcurrentHashMap<>(
+    private final ConcurrentNavigableMap<Long, Ticket> tickets = new ConcurrentSkipListMap<>(
             Map.of(
                     1L, new Ticket(1L, "ticket dummy #1", new BigDecimal("30000"), 60),
-                    2L, new Ticket(2L, "ticket dummy #2", new BigDecimal("30000"), 60),
-                    3L, new Ticket(3L, "ticket dummy #3", new BigDecimal("30000"), 60),
-                    4L, new Ticket(4L, "ticket dummy #4", new BigDecimal("30000"), 60),
-                    5L, new Ticket(5L, "ticket dummy #5", new BigDecimal("30000"), 60)));
+                    2L, new Ticket(2L, "ticket dummy #2", new BigDecimal("50000"), 60),
+                    3L, new Ticket(3L, "ticket dummy #3", new BigDecimal("35000"), 60),
+                    4L, new Ticket(4L, "ticket dummy #4", new BigDecimal("40000"), 60),
+                    5L, new Ticket(5L, "ticket dummy #5", new BigDecimal("45000"), 60)));
+
+    private final AtomicLong lastId = new AtomicLong(tickets.lastKey());
 
     @PostConstruct
     void insertSeedData() {
@@ -42,8 +44,17 @@ public class InMemorylTicketRepository implements TicketRepository {
     }
 
     @Override
-    public List<Ticket> findAll() {
-        return new ArrayList<>(tickets.values());
+    public List<Ticket> findAfter(long afterId, int limit) {
+
+        if (afterId < 0 || limit < 1 || limit > 101) {
+            throw new IllegalArgumentException("invalid pagination parameter");
+        }
+
+        return tickets.tailMap(afterId, false)
+                .values()
+                .stream()
+                .limit(limit)
+                .toList();
     }
 
     @Override
@@ -52,18 +63,45 @@ public class InMemorylTicketRepository implements TicketRepository {
     }
 
     @Override
-    public Ticket save(Ticket ticket) {
-        Ticket toSave = (ticket.id() == 0)
-                ? ticket.withId(idGenerator.getAndIncrement())
-                : ticket;
+    public Ticket create(String eventName, BigDecimal price, int availableStock) {
 
-        tickets.put(toSave.id(), toSave);
-        return toSave;
+        Ticket ticket;
+
+        do {
+            long id = lastId.incrementAndGet();
+            ticket = new Ticket(id, eventName, price, availableStock);
+        } while (!insertIfAbsent(ticket));
+
+        return ticket;
     }
 
     @Override
     public boolean insertIfAbsent(Ticket ticket) {
-        return tickets.putIfAbsent(ticket.id(), ticket) == null;
+        Objects.requireNonNull(ticket, "Ticket is required");
+
+        boolean inserted = tickets.putIfAbsent(ticket.id(), ticket) == null;
+
+        if (inserted) {
+            lastId.accumulateAndGet(ticket.id(), Math::max);
+        }
+
+        return inserted;
+    }
+
+    @Override
+    public Optional<Ticket> update(Ticket ticket) {
+        Objects.requireNonNull(ticket, "Ticket is required");
+
+        Ticket previous = tickets.replace(ticket.id(), ticket);
+
+        return previous == null
+                ? Optional.empty()
+                : Optional.of(ticket);
+    }
+
+    @Override
+    public boolean deleteById(long id) {
+        return tickets.remove(id) != null;
     };
 
 }
