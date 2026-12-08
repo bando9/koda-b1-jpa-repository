@@ -37,6 +37,11 @@ kodaticket:
   ticket:
     min-price: 1000
     max-page-size: 100
+  export:
+    enabled: false
+  storage:
+    root-directory: ${STORAGE_ROOT:./storage/tickets}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
 
 scalar:
   enabled: false

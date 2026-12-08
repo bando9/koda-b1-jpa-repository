@@ -1,4 +1,8 @@
-@baseUrl=http://localhost:9098
+# Prod
+# @baseUrl=http://localhost:9098
+
+# Dev
+@baseUrl=http://localhost:9099
 
 ### Get All Tickets
 GET {{baseUrl}}/api/v1/tickets
@@ -21,3 +25,18 @@ Content-Type: application/json
     "availableStock": 90
 }
 
+### Update Ticket
+PUT  {{baseUrl}}/api/v1/tickets/{{id}}
+Accept: application/json
+Content-Type: application/json
+
+{
+    "eventName": "ramayana",
+    "price": 45000,
+    "availableStock": 90
+}
+
+
+### Status ticket export
+GET {{baseUrl}}/api/v1/tickets/export/status
+Accept: application/json

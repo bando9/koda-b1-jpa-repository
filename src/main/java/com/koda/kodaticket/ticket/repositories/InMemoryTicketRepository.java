@@ -11,6 +11,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Repository;
 
 import com.koda.kodaticket.ticket.models.Ticket;
@@ -19,8 +20,9 @@ import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 
 @Repository
-public class InMemorylTicketRepository implements TicketRepository {
-    private static final Logger log = LoggerFactory.getLogger(InMemorylTicketRepository.class);
+@Primary
+public class InMemoryTicketRepository implements TicketRepository {
+    private static final Logger log = LoggerFactory.getLogger(InMemoryTicketRepository.class);
     // private final AtomicLong idGenerator = new AtomicLong(6);
 
     private final ConcurrentNavigableMap<Long, Ticket> tickets = new ConcurrentSkipListMap<>(
