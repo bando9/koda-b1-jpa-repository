@@ -9,6 +9,6 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @ConfigurationProperties(prefix = "kodaticket.storage")
 public record FileStorageProperties(
-        @NotBlank String rootDirectory,
-        @Positive long maxFileSizeBytes) {
+                @NotBlank String rootDirectory,
+                @Positive long maxFileSizeBytes) {
 }

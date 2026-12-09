@@ -1,0 +1,8 @@
+@baseUrl=http://localhost:9099
+
+@ticketId=1
+@field=84be2a0d-6212-4cab-aa1a-6cabb2156676
+
+### download
+POST {{baseUrl}}/api/v1/tickets/{{ticketId}}/atachments/{{field}}/download
+Content-Type: image/jpeg

@@ -1,12 +1,10 @@
 package com.koda.kodaticket.ticket.controllers;
 
 import java.net.URI;
-import java.util.Map;
 
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,7 +18,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.koda.kodaticket.ticket.dtos.TicketPageResponse;
 import com.koda.kodaticket.ticket.dtos.TicketRequest;
 import com.koda.kodaticket.ticket.dtos.TicketResponse;
-import com.koda.kodaticket.ticket.exceptions.TicketRuleViolationException;
 import com.koda.kodaticket.ticket.services.TicketService;
 
 import io.swagger.v3.oas.annotations.Operation;
@@ -114,11 +111,12 @@ public class TicketController {
 
     }
 
-    @ExceptionHandler(TicketRuleViolationException.class)
-    public ResponseEntity<Map<String, String>> handleBusinessRule(TicketRuleViolationException e) {
-        return ResponseEntity
-                .status(422)
-                .body(Map.of("message", e.getMessage()));
-    }
+    // @ExceptionHandler(TicketRuleViolationException.class)
+    // public ResponseEntity<Map<String, String>>
+    // handleBusinessRule(TicketRuleViolationException e) {
+    // return ResponseEntity
+    // .status(422)
+    // .body(Map.of("message", e.getMessage()));
+    // }
 
 }
