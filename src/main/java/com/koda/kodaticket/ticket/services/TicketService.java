@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import com.koda.kodaticket.common.aspect.TrackExecutionTime;
 import com.koda.kodaticket.ticket.config.TicketProperties;
 import com.koda.kodaticket.ticket.exceptions.InvalidTicketRequestException;
 import com.koda.kodaticket.ticket.exceptions.TicketRuleViolationException;
@@ -23,6 +24,11 @@ public class TicketService {
     private final TicketProperties properties;
     private final TicketRepository repository;
 
+    public Optional<Ticket> findByIdViaSelfInvocation(long id) {
+        return this.findById(id);
+    }
+
+    @TrackExecutionTime
     public TicketPage findPage(long afterId, int size) {
         if (afterId < 0) {
             throw new InvalidTicketRequestException("Cannot be negative");
@@ -44,6 +50,7 @@ public class TicketService {
 
     }
 
+    @TrackExecutionTime
     public Optional<Ticket> findById(long id) {
         if (id <= 0) {
             throw new IllegalArgumentException("id cannot under zero");
@@ -60,6 +67,7 @@ public class TicketService {
         return repository.create(normalizedName, price, availableStock);
     }
 
+    @TrackExecutionTime
     public Optional<Ticket> update(
             long id, String name, BigDecimal price, int availableStock) {
         validateId(id);
@@ -70,6 +78,7 @@ public class TicketService {
 
     }
 
+    @TrackExecutionTime
     public boolean deletedById(long id) {
         validateId(id);
 

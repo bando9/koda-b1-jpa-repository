@@ -23,6 +23,7 @@ import org.springframework.web.util.UriComponentsBuilder;
 import com.koda.kodaticket.ticket.atachments.dtos.TicketAttachmentResponse;
 import com.koda.kodaticket.ticket.atachments.services.TicketAttachmentService;
 
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 
@@ -35,16 +36,15 @@ public class TicketAttachmentController {
         private final TicketAttachmentService service;
 
         @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+        @Operation(summary = "Upload file by ticket ID")
         public ResponseEntity<TicketAttachmentResponse> upload(
 
                         @PathVariable("ticketId") long ticketId,
 
                         @RequestParam("file") MultipartFile file) {
 
-                // Menjalankan business logic upload.
                 var attachment = service.upload(ticketId, file);
 
-                // Membuat URL untuk mengakses file.
                 URI location = UriComponentsBuilder
 
                                 .fromPath(
@@ -57,7 +57,6 @@ public class TicketAttachmentController {
 
                                 .toUri();
 
-                // Mengembalikan status 201 Created.
                 return ResponseEntity
                                 .created(location)
                                 .body(
@@ -65,23 +64,18 @@ public class TicketAttachmentController {
                                                                 attachment));
         }
 
-        // ==============================
-        // DOWNLOAD ATTACHMENT
-        // ==============================
-
         @GetMapping("/{fileId}/download")
+        @Operation(summary = "Download file by ticket ID and field")
         public ResponseEntity<Resource> download(
 
                         @PathVariable("ticketId") long ticketId,
 
                         @PathVariable("fileId") UUID fileId) {
 
-                // Mengambil metadata dan resource file.
                 var result = service.download(ticketId, fileId);
 
                 var metadata = result.metadata();
 
-                // Menentukan nama file ketika di-download.
                 String disposition = ContentDisposition
 
                                 .attachment()
@@ -95,28 +89,22 @@ public class TicketAttachmentController {
 
                 return ResponseEntity.ok()
 
-                                // Menentukan tipe file.
                                 .contentType(
                                                 MediaType.parseMediaType(
                                                                 metadata.contentType()))
 
-                                // Menentukan ukuran file.
                                 .contentLength(metadata.fileSize())
 
-                                // Menginstruksikan browser untuk download.
                                 .header(
                                                 HttpHeaders.CONTENT_DISPOSITION,
                                                 disposition)
 
-                                // Mencegah MIME Type sniffing.
                                 .header(
                                                 "X-Content-Type-Options",
                                                 "nosniff")
 
-                                // Mencegah penyimpanan response pada cache.
                                 .cacheControl(CacheControl.noStore())
 
-                                // Mengirimkan resource file.
                                 .body(result.resource());
         }
 }
