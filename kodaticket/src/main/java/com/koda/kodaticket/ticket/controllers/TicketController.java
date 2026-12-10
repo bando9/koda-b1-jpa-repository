@@ -55,7 +55,7 @@ public class TicketController {
     }
 
     @ApiResponses({ @ApiResponse(responseCode = "200", description = "Ticket found"),
-            @ApiResponse(responseCode = "400", description = "Invalid ticket ID", content = @Content(mediaType = "applicatoin/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
+            @ApiResponse(responseCode = "400", description = "Invalid ticket ID", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class))),
             @ApiResponse(responseCode = "404", description = "Ticket not found", content = @Content(mediaType = "application/problem+json", schema = @Schema(implementation = ProblemDetail.class)))
 
     })

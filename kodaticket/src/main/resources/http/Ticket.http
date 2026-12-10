@@ -7,11 +7,14 @@
 ### Get All Tickets
 GET {{baseUrl}}/api/v1/tickets
 Accept: application/json
+Origin: http://localhost:5173
 
 
 @id=1
 ### Get Ticket by Id
 GET {{baseUrl}}/api/v1/tickets/{{id}}
+Accept: application/json
+Origin: http://localhost:5173
 
 
 ### Create Ticket

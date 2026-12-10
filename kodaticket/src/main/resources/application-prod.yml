@@ -24,5 +24,8 @@ kodaticket:
     min-price: ${TICKET_MIN_PRICE:1000}
     max-page-size: ${TICKET_MAX_PAGE:50}
 
+  cors:
+    allowed-origins: []
+
 scalar:
   enabled: false
