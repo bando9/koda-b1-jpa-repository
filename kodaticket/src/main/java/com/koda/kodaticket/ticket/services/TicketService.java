@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.koda.kodaticket.common.aspect.TrackExecutionTime;
 import com.koda.kodaticket.ticket.config.TicketProperties;
@@ -29,7 +31,8 @@ public class TicketService {
     }
 
     @TrackExecutionTime
-    public TicketPage findPage(long afterId, int size) {
+    @Transactional
+    public TicketPage findPage(Long afterId, int size) {
         if (afterId < 0) {
             throw new InvalidTicketRequestException("Cannot be negative");
         }
@@ -38,51 +41,74 @@ public class TicketService {
             throw new InvalidTicketRequestException("Page size must be between 1 and 100");
         }
 
-        List<Ticket> results = repository.findAfter(afterId, size + 1);
+        var pageable = PageRequest.of(0, size + 1);
+
+        List<Ticket> results = repository.findByIdGreaterThanOrderByIdAsc(afterId, pageable);
 
         boolean hasMore = results.size() > size;
 
         List<Ticket> items = hasMore ? results.subList(0, size) : results;
 
-        Long nextCursor = hasMore ? items.getLast().id() : null;
+        Long nextCursor = hasMore ? items.getLast().getId() : null;
 
         return new TicketPage(items, nextCursor);
 
     }
 
     @TrackExecutionTime
+    @Transactional(readOnly = true)
     public Optional<Ticket> findById(long id) {
-        if (id <= 0) {
-            throw new IllegalArgumentException("id cannot under zero");
-        }
+        validateId(id);
         return repository.findById(id);
     }
 
+    // CREATE
+    @Transactional
+    @TrackExecutionTime
     public Ticket create(String eventName, BigDecimal price, int availableStock) {
 
         validatePrice(price);
 
-        String normalizedName = normalizedName(eventName);
+        Ticket ticket = new Ticket(normalizedName(eventName), price, availableStock);
 
-        return repository.create(normalizedName, price, availableStock);
+        return repository.save(ticket);
+
+        // String normalizedName = normalizedName(eventName);
+
+        // return repository.create(normalizedName, price, availableStock);
     }
 
+    // UPDATE
     @TrackExecutionTime
+    @Transactional
     public Optional<Ticket> update(
             long id, String name, BigDecimal price, int availableStock) {
         validateId(id);
         validatePrice(price);
-        Ticket replacement = new Ticket(id, normalizedName(name), price, availableStock);
 
-        return repository.update(replacement);
+        return repository.findById(id)
+                .map(ticket -> {
+                    ticket.updateDetails(normalizedName(name), price, availableStock);
+                    return repository.save(ticket);
+                });
+
+        // Ticket replacement = new Ticket(id, normalizedName(name), price,
+        // availableStock);
+
+        // return repository.update(replacement);
 
     }
 
     @TrackExecutionTime
+    @Transactional
     public boolean deletedById(long id) {
         validateId(id);
 
-        return repository.deleteById(id);
+        return repository.findById(id).map(ticket -> {
+            repository.delete(ticket);
+            return true;
+        }).orElse(false);
+        // return repository.deleteById(id);
     }
 
     // *Helper

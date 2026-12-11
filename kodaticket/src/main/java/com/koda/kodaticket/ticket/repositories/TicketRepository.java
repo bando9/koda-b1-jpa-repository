@@ -1,26 +1,29 @@
 package com.koda.kodaticket.ticket.repositories;
 
-import java.math.BigDecimal;
 import java.util.List;
-import java.util.Optional;
+
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.koda.kodaticket.ticket.models.Ticket;
 
-public interface TicketRepository {
+public interface TicketRepository extends JpaRepository<Ticket, Long> {
 
-    // get ticket detail
-    Optional<Ticket> findById(long id);
+    List<Ticket> findByIdGreaterThanOrderByIdAsc(Long id, Pageable pageable);
 
-    // get all ticket
-    List<Ticket> findAfter(long afterId, int limit);
+    // // get ticket detail
+    // Optional<Ticket> findById(long id);
 
-    // create ticket
-    Ticket create(String eventName, BigDecimal price, int availableStock);
+    // // get all ticket
+    // List<Ticket> findAfter(long afterId, int limit);
 
-    boolean insertIfAbsent(Ticket ticket);
+    // // create ticket
+    // Ticket create(String eventName, BigDecimal price, int availableStock);
 
-    Optional<Ticket> update(Ticket ticket);
+    // boolean insertIfAbsent(Ticket ticket);
 
-    boolean deleteById(long id);
+    // Optional<Ticket> update(Ticket ticket);
+
+    // boolean deleteById(long id);
 
 }

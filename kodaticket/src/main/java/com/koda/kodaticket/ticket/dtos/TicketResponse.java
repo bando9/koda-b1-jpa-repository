@@ -10,6 +10,6 @@ public record TicketResponse(
         BigDecimal price,
         int availableStock) {
     public static TicketResponse from(Ticket ticket) {
-        return new TicketResponse(ticket.id(), ticket.eventName(), ticket.price(), ticket.availableStock());
+        return new TicketResponse(ticket.getId(), ticket.getEventName(), ticket.getPrice(), ticket.getAvailableStock());
     }
 }

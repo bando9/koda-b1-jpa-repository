@@ -31,16 +31,18 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
+import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequestMapping("/api/v1/tickets")
 @Tag(name = "Ticket", description = "Ticket Management API")
+@RequiredArgsConstructor
 public class TicketController {
     private final TicketService service;
 
-    public TicketController(TicketService service) {
-        this.service = service;
-    }
+    // public TicketController(TicketService service) {
+    // this.service = service;
+    // }
 
     @GetMapping
     @Operation(summary = "Get all tickets")
@@ -80,7 +82,7 @@ public class TicketController {
 
         URI location = UriComponentsBuilder
                 .fromPath("/api/v1/tickets/{id}")
-                .buildAndExpand(ticket.id())
+                .buildAndExpand(ticket.getId())
                 .toUri();
 
         return ResponseEntity.created(location).body(TicketResponse.from(ticket));
